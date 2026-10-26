@@ -1,6 +1,6 @@
 {
   "version": "0.3.0",
-  "source_commit": "",
+  "source_commit": "670798d85f7109c65fae94b682e851f8a8940303",
   "runtime": "1.4.1",
   "fixture": "Two supplied synthetic JSONL traces with three matching tasks; trace durations and tokens are fixture values, not measured agent runs.",
   "inputs": [
