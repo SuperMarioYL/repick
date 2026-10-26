@@ -1,28 +1,28 @@
 $ bun src/cli.ts record run-A --agent claude --trace examples/claude-code-trace.jsonl
-repick: recorded 3 tool decisions -> ./.repick/run-A.jsonl
+repick: recorded 3 tool decisions -> ./.repick/runs/run-A.jsonl
 
 $ bun src/cli.ts record run-B --agent codex --trace examples/codex-trace.jsonl
-repick: recorded 3 tool decisions -> ./.repick/run-B.jsonl
+repick: recorded 3 tool decisions -> ./.repick/runs/run-B.jsonl
 
 $ bun src/cli.ts ab run-A run-B
 repick ab — run-A vs run-B
 
-| tool | run | picks | resolved | avg-secs | tokens | verdict | retune hint |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| grep | run-A | 3 | 2 | 24.3 | 3320 | loser | block grep (lost 3 tasks) |
-| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | winner | — |
-| ripgrep | run-B | 1 | 1 | 7 | 360 | winner | — |
+| tool | run | picks | resolved | avg-secs | tokens | W/L | verdict | retune hint |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| grep | run-A | 3 | 2 | 24.3 | 3320 | 0/3 | loser | block grep (lost 3 tasks) |
+| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | 2/0 | winner | — |
+| ripgrep | run-B | 1 | 1 | 7 | 360 | 1/0 | winner | — |
 
 Losing tool: grep (run-A) — block grep (lost 3 tasks)
 
 $ bun src/cli.ts ab run-A run-B --verbose
 repick ab — run-A vs run-B
 
-| tool | run | picks | resolved | avg-secs | tokens | verdict | retune hint |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| grep | run-A | 3 | 2 | 24.3 | 3320 | loser | block grep (lost 3 tasks) |
-| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | winner | — |
-| ripgrep | run-B | 1 | 1 | 7 | 360 | winner | — |
+| tool | run | picks | resolved | avg-secs | tokens | W/L | verdict | retune hint |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| grep | run-A | 3 | 2 | 24.3 | 3320 | 0/3 | loser | block grep (lost 3 tasks) |
+| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | 2/0 | winner | — |
+| ripgrep | run-B | 1 | 1 | 7 | 360 | 1/0 | winner | — |
 
 Losing tool: grep (run-A) — block grep (lost 3 tasks)
 
@@ -37,8 +37,18 @@ $ bun src/cli.ts list
 run-A
 run-B
 
-$ bun src/cli.ts retune
-repick: `retune` ships in m2 (v0.1.0 ships `record` + `ab` only). See the roadmap in README.md.
+$ bun src/cli.ts retune run-A run-B
+repick: emitted ./.repick/retune.json — blocked: [grep] (evidence: ab:run-A:run-B)
 
-$ bun src/cli.ts gate
-repick: `gate` ships in m2 (v0.1.0 ships `record` + `ab` only). See the roadmap in README.md.
+$ cat .repick/retune.json
+{
+  "allowed": [],
+  "blocked": [
+    "grep"
+  ],
+  "evidence": "ab:run-A:run-B"
+}
+
+# `bun src/cli.ts gate` then serves this ToolAvailabilityConfig over MCP stdio
+# for the agent to spawn on demand; it stays connected to the client, so it is
+# not part of this batch transcript.

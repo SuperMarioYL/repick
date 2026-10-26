@@ -14,7 +14,7 @@
   "meta": {
     "visual_profile": "neon-particle",
     "demo_source": "docs/demo-results.json",
-    "implementation_version": "0.2.0"
+    "implementation_version": "0.3.0"
   },
   "hero": {
     "eyebrow": {
@@ -200,8 +200,8 @@
       "en": "Import two traces and inspect the CLI report"
     },
     "note": {
-      "zh": "以下输出来自 v0.1.0 的本地执行。两份输入各有 3 条合成决策；耗时和 token 为输入值，不是工具性能测量。页面展示保存的输出，不在浏览器中运行 Agent。",
-      "en": "These outputs come from a local v0.1.0 execution. Each input contains three synthetic decisions; duration and token values are fixture data, not tool-performance measurements. This page presents saved output and does not run an agent in your browser."
+      "zh": "以下输出来自 v0.3.0 的本地执行。两份输入各有 3 条合成决策；耗时和 token 为输入值，不是工具性能测量。页面展示保存的输出，不在浏览器中运行 Agent。",
+      "en": "These outputs come from a local v0.3.0 execution. Each input contains three synthetic decisions; duration and token values are fixture data, not tool-performance measurements. This page presents saved output and does not run an agent in your browser."
     },
     "source": "/assets/demo-results.json",
     "steps": [
@@ -217,7 +217,7 @@
         "image": "/assets/presentation/demo-0-light.svg",
         "imageDark": "/assets/presentation/demo-0-dark.svg",
         "command": "bun src/cli.ts record run-A --agent claude --trace examples/claude-code-trace.jsonl",
-        "output": "repick: recorded 3 tool decisions -> ./.repick/run-A.jsonl"
+        "output": "repick: recorded 3 tool decisions -> ./.repick/runs/run-A.jsonl"
       },
       {
         "label": {
@@ -231,7 +231,7 @@
         "image": "/assets/presentation/demo-1-light.svg",
         "imageDark": "/assets/presentation/demo-1-dark.svg",
         "command": "bun src/cli.ts record run-B --agent codex --trace examples/codex-trace.jsonl",
-        "output": "repick: recorded 3 tool decisions -> ./.repick/run-B.jsonl"
+        "output": "repick: recorded 3 tool decisions -> ./.repick/runs/run-B.jsonl"
       },
       {
         "label": {
@@ -245,7 +245,7 @@
         "image": "/assets/presentation/demo-2-light.svg",
         "imageDark": "/assets/presentation/demo-2-dark.svg",
         "command": "bun src/cli.ts ab run-A run-B",
-        "output": "repick ab — run-A vs run-B\n\n| tool | run | picks | resolved | avg-secs | tokens | verdict | retune hint |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| grep | run-A | 3 | 2 | 24.3 | 3320 | loser | block grep (lost 3 tasks) |\n| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | winner | — |\n| ripgrep | run-B | 1 | 1 | 7 | 360 | winner | — |\n\nLosing tool: grep (run-A) — block grep (lost 3 tasks)"
+        "output": "repick ab — run-A vs run-B\n\n| tool | run | picks | resolved | avg-secs | tokens | W/L | verdict | retune hint |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| grep | run-A | 3 | 2 | 24.3 | 3320 | 0/3 | loser | block grep (lost 3 tasks) |\n| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | 2/0 | winner | — |\n| ripgrep | run-B | 1 | 1 | 7 | 360 | 1/0 | winner | — |\n\nLosing tool: grep (run-A) — block grep (lost 3 tasks)"
       },
       {
         "label": {
@@ -259,7 +259,7 @@
         "image": "/assets/presentation/demo-3-light.svg",
         "imageDark": "/assets/presentation/demo-3-dark.svg",
         "command": "bun src/cli.ts ab run-A run-B --verbose",
-        "output": "repick ab — run-A vs run-B\n\n| tool | run | picks | resolved | avg-secs | tokens | verdict | retune hint |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| grep | run-A | 3 | 2 | 24.3 | 3320 | loser | block grep (lost 3 tasks) |\n| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | winner | — |\n| ripgrep | run-B | 1 | 1 | 7 | 360 | winner | — |\n\nLosing tool: grep (run-A) — block grep (lost 3 tasks)\n\nPer-task diff:\n| task_sig | baseline | candidate | Δsecs | Δresolved | verdict | retune hint |\n| --- | --- | --- | --- | --- | --- | --- |\n| find-dead-code | grep | ripgrep | -24 | +1 | candidate-wins | block grep on find-dead-code |\n| refactor-auth-module | grep | lsp-symbol | -15 | 0 | candidate-wins | block grep on refactor-auth-module |\n| rename-symbol-everywhere | grep | lsp-symbol | -12 | 0 | candidate-wins | block grep on rename-symbol-everywhere |"
+        "output": "repick ab — run-A vs run-B\n\n| tool | run | picks | resolved | avg-secs | tokens | W/L | verdict | retune hint |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| grep | run-A | 3 | 2 | 24.3 | 3320 | 0/3 | loser | block grep (lost 3 tasks) |\n| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | 2/0 | winner | — |\n| ripgrep | run-B | 1 | 1 | 7 | 360 | 1/0 | winner | — |\n\nLosing tool: grep (run-A) — block grep (lost 3 tasks)\n\nPer-task diff:\n| task_sig | baseline | candidate | Δsecs | Δresolved | verdict | retune hint |\n| --- | --- | --- | --- | --- | --- | --- |\n| find-dead-code | grep | ripgrep | -24 | +1 | candidate-wins | block grep on find-dead-code |\n| refactor-auth-module | grep | lsp-symbol | -15 | 0 | candidate-wins | block grep on refactor-auth-module |\n| rename-symbol-everywhere | grep | lsp-symbol | -12 | 0 | candidate-wins | block grep on rename-symbol-everywhere |"
       }
     ]
   },
@@ -269,8 +269,8 @@
       "en": "Run once with the supplied inputs"
     },
     "body": {
-      "zh": "需要 Bun 1.1+。从新克隆的项目开始；安装依赖需要网络，后续命令读取本地示例，不启动 Agent 或请求模型 API。",
-      "en": "Requires Bun 1.1+. Start with a fresh clone. Installation needs network access; the following commands read local examples without starting an agent or calling a model API."
+      "zh": "需要 Bun 1.4+。从新克隆的项目开始；安装依赖需要网络，后续命令读取本地示例，不启动 Agent 或请求模型 API。",
+      "en": "Requires Bun 1.4+. Start with a fresh clone. Installation needs network access; the following commands read local examples without starting an agent or calling a model API."
     },
     "steps": [
       {
@@ -312,8 +312,8 @@
   ],
   "footer": {
     "tag": {
-      "zh": "v0.2.0 · Bun 1.4+ · MIT",
-      "en": "v0.2.0 · Bun 1.4+ · MIT"
+      "zh": "v0.3.0 · Bun 1.4+ · MIT",
+      "en": "v0.3.0 · Bun 1.4+ · MIT"
     }
   },
   "palette": "auto",

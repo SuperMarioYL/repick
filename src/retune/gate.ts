@@ -9,6 +9,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import type { ToolAvailabilityConfig } from "../ingest/schema";
 import { readActiveConfig, retuneConfigPath } from "./config";
+import { VERSION } from "../version";
 
 /**
  * MCP gating server (m2).
@@ -89,7 +90,7 @@ export function handleGateCall(
 /** Build the MCP server exposing the gate (check_tool + list_availability). */
 export function createGateServer(config: ToolAvailabilityConfig): Server {
   const server = new Server(
-    { name: "repick-gate", version: "0.2.0" },
+    { name: "repick-gate", version: VERSION },
     {
       instructions:
         "repick gate: consult before tool use. check_tool answers allow/deny with the A/B evidence that justified it; list_availability returns the active ToolAvailabilityConfig.",

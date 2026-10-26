@@ -59,6 +59,20 @@ describe("ingestClaudeCode", () => {
   test("throws on invalid JSON with a line number", () => {
     expect(() => ingestClaudeCode("run-A", "{not json")).toThrow(/invalid JSON/);
   });
+
+  test("reports a schema violation as a one-line error, not a Zod dump", () => {
+    // parses as JSON but misses required fields — the CLI contract is one line.
+    const err = (() => {
+      try {
+        ingestClaudeCode("run-A", '{"step":1,"task":"x","tool":"grep"}');
+      } catch (e) {
+        return e as Error;
+      }
+      return null;
+    })();
+    expect(err?.message).toMatch(/^claude-code: invalid entry on line 1: \S+: /);
+    expect(err?.message).not.toContain("\n");
+  });
 });
 
 const codexTrace = JSON.stringify({

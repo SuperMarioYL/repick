@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { taskSig, type ToolDecision } from "./schema";
+import { taskSig, describeIssue, type ToolDecision } from "./schema";
 
 /**
  * Codex trace adapter.
@@ -68,5 +68,9 @@ function parseEntry(line: string, number: number): CodexTraceEntry {
   } catch {
     throw new Error(`codex: invalid JSON on line ${number}: ${line.slice(0, 80)}`);
   }
-  return CodexTraceEntrySchema.parse(raw);
+  try {
+    return CodexTraceEntrySchema.parse(raw);
+  } catch (err) {
+    throw new Error(`codex: invalid entry on line ${number}: ${describeIssue(err)}`);
+  }
 }

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z, ZodError } from "zod";
 
 /**
  * Core data model for repick.
@@ -111,3 +111,17 @@ export const OPEN_CONFIG: ToolAvailabilityConfig = {
   blocked: [],
   evidence: null,
 };
+
+/** One-line summary of the first schema violation, for ingest error messages.
+ *  A ZodError's `.message` is a multi-line JSON issues dump; the adapters turn
+ *  it into the same clean one-liner style as their JSON-parse errors. */
+export function describeIssue(err: unknown): string {
+  if (err instanceof ZodError) {
+    const issue = err.issues[0];
+    if (issue) {
+      const path = issue.path.join(".");
+      return path ? `${path}: ${issue.message}` : issue.message;
+    }
+  }
+  return err instanceof Error ? err.message : String(err);
+}

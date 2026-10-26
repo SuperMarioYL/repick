@@ -9,7 +9,7 @@
 
 **repick turns exported coding-agent traces into task-aligned A/B tables, so you can see how tool choices and recorded outcomes differ between runs.**
 
-`v0.1.0` · `Bun ≥ 1.1` · `TypeScript` · [MIT](LICENSE)
+`v0.3.0` · `Bun ≥ 1.4` · `TypeScript` · [MIT](LICENSE)
 
 [Why](#why-repick) · [Architecture](#architecture) · [Install](#install) · [Quickstart](#quickstart) · [Usage](#usage) · [Demo](#demo) · [Integration](#integration-and-configuration) · [Roadmap](#roadmap)
 
@@ -43,7 +43,7 @@ The implementation lives in the [ingest layer](src/ingest/), [data model](src/in
 
 ## Install
 
-Requires Bun 1.1 or newer. Check the installed runtime with `bun --version`.
+Requires Bun 1.4 or newer. Check the installed runtime with `bun --version`.
 
 ```bash
 git clone https://github.com/SuperMarioYL/repick.git
@@ -79,6 +79,12 @@ bun src/cli.ts list
 
 # Inspect the differences for every matched task
 bun src/cli.ts ab run-A run-B --verbose
+
+# Derive a ToolAvailabilityConfig from the A/B verdicts (--block/--allow override, --dry-run only prints)
+bun src/cli.ts retune run-A run-B
+
+# Serve the gate over MCP stdio (the agent spawns it on demand; it reads .repick/retune.json)
+bun src/cli.ts gate
 ```
 
 The `record` command uses `--agent` to select the input format: `claude` / `claude-code` or `codex`. Pass a JSONL file to `--trace`, or use `-` to read standard input. The optional `init` command only creates local directories. The main operations in v0.1.0 are `record`, `ab` and `list`.
@@ -87,11 +93,11 @@ The `record` command uses `--agent` to select the input format: `claude` / `clau
 
 This tool summary came from the same local execution. Each row groups tasks by run and the first tool recorded for the task. `picks` counts those tasks. For a task with several steps, durations and token counts are summed before the tool summary is computed.
 
-| tool | run | picks | resolved | avg-secs | tokens | verdict | retune hint |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| grep | run-A | 3 | 2 | 24.3 | 3320 | loser | block grep (lost 3 tasks) |
-| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | winner | — |
-| ripgrep | run-B | 1 | 1 | 7 | 360 | winner | — |
+| tool | run | picks | resolved | avg-secs | tokens | W/L | verdict | retune hint |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| grep | run-A | 3 | 2 | 24.3 | 3320 | 0/3 | loser | block grep (lost 3 tasks) |
+| lsp-symbol | run-B | 2 | 2 | 7.5 | 840 | 2/0 | winner | — |
+| ripgrep | run-B | 1 | 1 | 7 | 360 | 1/0 | winner | — |
 
 With `--verbose`, the report also shows which tasks produced those conclusions:
 
@@ -116,17 +122,17 @@ With `--verbose`, the report also shows which tasks produced those conclusions:
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/presentation/integrations-mobile-dark.svg">
   <source media="(max-width: 640px)" srcset="assets/presentation/integrations-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/presentation/integrations-dark.svg">
-  <img src="assets/presentation/integrations-light.svg" width="880" alt="Implemented repick v0.1.0 routes: two trace schemas, standard input, a local ledger, tool tables and per-task differences.">
+  <img src="assets/presentation/integrations-light.svg" width="880" alt="Implemented repick v0.3.0 routes: two trace schemas, standard input, a local ledger, tool tables, per-task differences, a retune config and an MCP gate.">
 </picture>
 
-| Stage | What v0.1.0 does | What you provide |
+| Stage | What v0.3.0 does | What you provide |
 |---|---|---|
 | Ingest traces | Read and validate the two JSONL formats defined by the examples | Tool events and outcomes exported to the corresponding schema |
-| Save runs | Append `ToolDecision` records to `.repick/<runId>.jsonl` | Run IDs that distinguish experiments |
+| Save runs | Append `ToolDecision` records to `.repick/runs/<runId>.jsonl` | Run IDs that distinguish experiments |
 | Compare A/B | Match tasks, aggregate outcomes and produce tool and task tables | Comparable task descriptions and consistent metric definitions |
-| Act on results | Emit a text `retune hint` | Human review and changes to tool settings outside repick |
+| Act on results | `retune` derives a `ToolAvailabilityConfig` from the verdicts; `gate` serves it to the agent over MCP stdio | Your decision to adopt it, plus manual `--block` / `--allow` overrides |
 
-These adapters accept this project's export schemas. They are not live agent connections and do not promise to import arbitrary native history logs. `retune` and `gate` currently print roadmap messages only.
+These adapters accept this project's export schemas. They are not live agent connections and do not promise to import arbitrary native history logs. `retune` collapses the verdicts into a `ToolAvailabilityConfig` carrying an evidence pointer (written to `.repick/retune.json`); `gate` exposes `check_tool` / `list_availability` over stdio so the agent can consult it before tool use. When an active config exists, `record` removes the blocked tools from the run's `available_tools`, so the next `ab` can render the Retune effect before/after delta rows.
 
 ## Integration and configuration
 
@@ -152,7 +158,7 @@ For development, run `bun test` and `bun run typecheck`. See the [schema](src/in
 | Status | Scope |
 |---|---|
 | Implemented · m1 | Two exported-trace formats, JSONL ledger, task-aligned A/B comparison, tool summaries and task differences |
-| Planned · m2 | Generate `ToolAvailabilityConfig` from reports and enforce tool availability through an on-demand MCP gate |
+| Implemented · m2 | Generate `ToolAvailabilityConfig` from reports and enforce tool availability through an on-demand MCP gate |
 | Exploratory · m3 | Cursor ingest, alignment across differently worded tasks, and dashboard export |
 
 The current version does not include a hosted dashboard, live agent wrapping, automatic prompt rewriting or a learned tool-selection policy.

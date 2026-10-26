@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { taskSig, type ToolDecision } from "./schema";
+import { taskSig, describeIssue, type ToolDecision } from "./schema";
 
 /**
  * Claude Code trace adapter.
@@ -68,5 +68,9 @@ function parseEntry(line: string, number: number): ClaudeCodeTraceEntry {
   } catch {
     throw new Error(`claude-code: invalid JSON on line ${number}: ${line.slice(0, 80)}`);
   }
-  return ClaudeCodeTraceEntrySchema.parse(raw);
+  try {
+    return ClaudeCodeTraceEntrySchema.parse(raw);
+  } catch (err) {
+    throw new Error(`claude-code: invalid entry on line ${number}: ${describeIssue(err)}`);
+  }
 }

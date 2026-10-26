@@ -9,7 +9,7 @@
 
 **repick 把编码 Agent 的导出 trace 整理成按任务对齐的 A/B 表，让你看清工具选择与任务结果之间的差别。**
 
-`v0.2.0` · `Bun ≥ 1.4` · `TypeScript` · [MIT](LICENSE)
+`v0.3.0` · `Bun ≥ 1.4` · `TypeScript` · [MIT](LICENSE)
 
 [为什么](#为什么做-repick) · [架构](#架构) · [安装](#安装) · [快速开始](#快速开始) · [使用](#使用) · [Demo](#demo) · [接入与配置](#接入与配置) · [路线图](#路线图)
 
@@ -122,10 +122,10 @@ bun src/cli.ts gate
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/presentation/integrations-mobile-dark.svg">
   <source media="(max-width: 640px)" srcset="assets/presentation/integrations-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/presentation/integrations-dark.svg">
-  <img src="assets/presentation/integrations-light.svg" width="880" alt="repick v0.2.0 已实现两种 trace schema、标准输入、本地 ledger、工具表、逐任务差异、retune 配置与 MCP gate。">
+  <img src="assets/presentation/integrations-light.svg" width="880" alt="repick v0.3.0 已实现两种 trace schema、标准输入、本地 ledger、工具表、逐任务差异、retune 配置与 MCP gate。">
 </picture>
 
-| 环节 | v0.2.0 的职责 | 需要你提供的内容 |
+| 环节 | v0.3.0 的职责 | 需要你提供的内容 |
 |---|---|---|
 | Trace 导入 | 读取两种示例定义的 JSONL 格式，验证并规范化字段 | 按相应 schema 导出的工具事件和结果 |
 | 记录保存 | 在 `.repick/runs/<runId>.jsonl` 追加 `ToolDecision` | 能区分各次实验的 run ID |
@@ -158,7 +158,7 @@ bun src/cli.ts gate
 | 状态 | 范围 |
 |---|---|
 | 已实现 · m1 | 两种导出格式、JSONL ledger、按任务 A/B 比较、工具汇总和逐任务差异 |
-| 计划 · m2 | 根据报告生成 `ToolAvailabilityConfig`，通过按需启动的 MCP gate 执行工具可用性设置 |
+| 已实现 · m2 | 根据报告生成 `ToolAvailabilityConfig`，通过按需启动的 MCP gate 执行工具可用性设置 |
 | 探索 · m3 | Cursor 导入、跨措辞任务对齐，以及 dashboard 导出 |
 
 当前版本不含托管 dashboard、实时 Agent 包装、自动改写提示词或学习式工具选择策略。

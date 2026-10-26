@@ -14,9 +14,8 @@ import {
   retuneConfigPath,
 } from "./retune/config";
 import { startGate } from "./retune/gate";
+import { VERSION } from "./version";
 import { writeFile } from "node:fs/promises";
-
-const VERSION = "0.2.0";
 
 const program = new Command();
 
