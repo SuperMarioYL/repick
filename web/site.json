@@ -176,8 +176,8 @@
           "en": "Understand the verdict"
         },
         "body": {
-          "zh": "只给共享 task_sig 判定胜负；只有一侧解决则该侧胜，两侧解决才比较耗时，5% 内视为平局。未配对任务可能仍在各自工具汇总中；用逐任务表核对。",
-          "en": "Only shared task signatures receive verdicts. A sole resolved side wins; when both resolve, duration decides with a 5% tie band. Unmatched tasks may still appear in tool summaries, so inspect the task table."
+          "zh": "只给共享 task_sig 判定胜负；只有一侧解决则该侧胜，两侧解决才比较耗时，5% 内视为平局。只有两次运行首选工具不同时，才会给出该任务的 retune 建议；未配对任务可能仍在各自工具汇总中，用逐任务表核对。",
+          "en": "Only shared task signatures receive verdicts. A sole resolved side wins; when both resolve, duration decides with a 5% tie band. A retune suggestion is emitted only when the two runs picked different tools. Unmatched tasks may still appear in tool summaries, so inspect the task table."
         },
         "code": "bun src/cli.ts ab run-A run-B --verbose"
       },
