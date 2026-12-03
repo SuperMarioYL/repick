@@ -1,6 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import type { ABReport, ToolAvailabilityConfig } from "../ingest/schema";
+import {
+  ToolAvailabilityConfigSchema,
+  describeIssue,
+  type ABReport,
+  type ToolAvailabilityConfig,
+} from "../ingest/schema";
+import { losingToolOf } from "../replay/ab";
 
 /**
  * Retune emitter (m2).
@@ -15,8 +21,8 @@ import type { ABReport, ToolAvailabilityConfig } from "../ingest/schema";
 export function emitToolAvailabilityConfig(report: ABReport): ToolAvailabilityConfig {
   const blocked = new Set<string>();
   for (const row of report.per_task) {
-    if (row.verdict === "baseline-wins") blocked.add(row.candidate_tool);
-    else if (row.verdict === "candidate-wins") blocked.add(row.baseline_tool);
+    const loser = losingToolOf(row);
+    if (loser) blocked.add(loser);
   }
   return {
     allowed: [],
@@ -47,11 +53,24 @@ export function retuneConfigPath(ledgerDir: string): string {
   return `${ledgerDir}/retune.json`;
 }
 
-/** Read the active ToolAvailabilityConfig, or null when none was emitted. */
+/** Read the active ToolAvailabilityConfig, or null when none was emitted.
+ *  The file is validated against the ledger's own schema: a typo'd key must be
+ *  a loud error, never a silently open gate. */
 export async function readActiveConfig(
   ledgerDir: string,
 ): Promise<ToolAvailabilityConfig | null> {
   const path = retuneConfigPath(ledgerDir);
   if (!existsSync(path)) return null;
-  return JSON.parse(await readFile(path, "utf8")) as ToolAvailabilityConfig;
+  const text = await readFile(path, "utf8");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error(`retune config at ${path} is not valid JSON`);
+  }
+  try {
+    return ToolAvailabilityConfigSchema.parse(raw);
+  } catch (err) {
+    throw new Error(`retune config at ${path} is invalid: ${describeIssue(err)}`);
+  }
 }

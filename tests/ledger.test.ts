@@ -65,6 +65,21 @@ describe("ledger store", () => {
     await expect(readRun(dir, "nope")).rejects.toThrow(/run not found/);
   });
 
+  test("reports an invalid ledger line as a one-line error, not a Zod dump", async () => {
+    // a ledger written by an older/mistaken producer (empty task_sig)
+    await writeRun(dir, "bad", [
+      { ...mkDecision("bad", "t", "grep", true, 1), task_sig: "" },
+    ]);
+    let err: Error | null = null;
+    try {
+      await readRun(dir, "bad");
+    } catch (e) {
+      err = e as Error;
+    }
+    expect(err?.message).toMatch(/^invalid decision in bad on line 1: task_sig: /);
+    expect(err?.message).not.toContain("\n");
+  });
+
   test("listRuns lists recorded runs sorted, without extension", async () => {
     await appendDecisions(dir, "run-B", [
       mkDecision("run-B", "t", "grep", true, 1),

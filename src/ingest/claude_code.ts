@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { taskSig, describeIssue, type ToolDecision } from "./schema";
+import { taskSig, describeIssue, validateDecision, type ToolDecision } from "./schema";
 
 /**
  * Claude Code trace adapter.
@@ -34,22 +34,28 @@ export function ingestClaudeCode(runId: string, traceText: string): ToolDecision
   const lines = splitLines(traceText);
   for (const { line, number } of lines) {
     const entry = parseEntry(line, number);
-    decisions.push({
-      run_id: runId,
-      agent: AGENT,
-      task_sig: taskSig(entry.task),
-      step_idx: entry.step,
-      tool: entry.tool,
-      arg_summary: entry.args,
-      available_tools: entry.available,
-      outcome: {
-        resolved: entry.resolved,
-        secs: entry.secs,
-        tokens: entry.tokens,
-        retried: entry.retried,
-        fallback: entry.fallback ?? null,
-      },
-    });
+    decisions.push(
+      validateDecision(
+        {
+          run_id: runId,
+          agent: AGENT,
+          task_sig: taskSig(entry.task),
+          step_idx: entry.step,
+          tool: entry.tool,
+          arg_summary: entry.args,
+          available_tools: entry.available,
+          outcome: {
+            resolved: entry.resolved,
+            secs: entry.secs,
+            tokens: entry.tokens,
+            retried: entry.retried,
+            fallback: entry.fallback ?? null,
+          },
+        },
+        AGENT,
+        number,
+      ),
+    );
   }
   return decisions;
 }

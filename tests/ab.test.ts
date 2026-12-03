@@ -55,6 +55,20 @@ describe("computeABReport verdicts", () => {
     expect(r.per_task[0].retune_hint).toBe("");
   });
 
+  test("identical picks keep the timing verdict but carry no tool attribution", () => {
+    const b = mkRun("A", "claude-code", [["t", "grep", true, 20, 500]]);
+    const c = mkRun("B", "codex", [["t", "grep", true, 8, 300]]);
+    const r = computeABReport(b, c);
+    // the run-level timing difference is still reported ...
+    expect(r.per_task[0].verdict).toBe("candidate-wins");
+    // ... but a tool both runs picked cannot be blamed for it.
+    expect(r.per_task[0].retune_hint).toBe("");
+    const s = summarizeTools(b, c);
+    expect(s.find((row) => row.tool === "grep" && row.side === "baseline")?.losses).toBe(0);
+    expect(s.find((row) => row.tool === "grep" && row.side === "candidate")?.wins).toBe(0);
+    expect(flagLosingTool(s)).toBeNull();
+  });
+
   test("tie when both resolve within 5%", () => {
     const b = mkRun("A", "claude-code", [["t", "grep", true, 100, 500]]);
     const c = mkRun("B", "codex", [["t", "ripgrep", true, 101, 500]]);

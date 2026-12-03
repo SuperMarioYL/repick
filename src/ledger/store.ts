@@ -5,6 +5,7 @@ import {
   ToolDecisionSchema,
   RunRecordSchema,
   OPEN_CONFIG,
+  describeIssue,
   type ToolDecision,
   type RunRecord,
 } from "../ingest/schema";
@@ -83,7 +84,13 @@ export async function readRun(ledgerDir: string, runId: string): Promise<RunReco
     } catch {
       throw new Error(`invalid JSON in ${runId} on line ${i + 1}`);
     }
-    decisions.push(ToolDecisionSchema.parse(raw));
+    try {
+      decisions.push(ToolDecisionSchema.parse(raw));
+    } catch (err) {
+      throw new Error(
+        `invalid decision in ${runId} on line ${i + 1}: ${describeIssue(err)}`,
+      );
+    }
   }
   const first = decisions[0];
   return RunRecordSchema.parse({

@@ -69,6 +69,16 @@ function groupByTask(run: RunRecord): Map<string, TaskRep> {
   return reps;
 }
 
+/** The tool a verdict can blame: only when the two runs actually picked
+ *  different tools. Identical picks carry no tool-choice evidence, so a faster
+ *  run does not make the shared tool a loser. */
+export function losingToolOf(row: ABTaskRow): string | null {
+  if (row.baseline_tool === row.candidate_tool) return null;
+  if (row.verdict === "baseline-wins") return row.candidate_tool;
+  if (row.verdict === "candidate-wins") return row.baseline_tool;
+  return null;
+}
+
 function verdictFor(
   baseline: Outcome,
   candidate: Outcome,
@@ -108,21 +118,18 @@ export function computeABReport(
     const c = cand.get(sig);
     if (!b || !c) continue;
     const { verdict, delta_secs, delta_resolved } = verdictFor(b.outcome, c.outcome);
-    let retune_hint = "";
-    if (verdict === "baseline-wins") {
-      retune_hint = `block ${c.rep.tool} on ${sig}`;
-    } else if (verdict === "candidate-wins") {
-      retune_hint = `block ${b.rep.tool} on ${sig}`;
-    }
-    per_task.push({
+    const row: ABTaskRow = {
       task_sig: sig,
       baseline_tool: b.rep.tool,
       candidate_tool: c.rep.tool,
       delta_secs,
       delta_resolved,
       verdict,
-      retune_hint,
-    });
+      retune_hint: "",
+    };
+    const loser = losingToolOf(row);
+    if (loser) row.retune_hint = `block ${loser} on ${sig}`;
+    per_task.push(row);
   }
   per_task.sort((a, z) => a.task_sig.localeCompare(z.task_sig));
   return { baseline_run: baseline.run_id, candidate_run: candidate.run_id, per_task };
@@ -134,8 +141,12 @@ export function summarizeTools(
   candidate: RunRecord,
 ): ToolSummary[] {
   const report = computeABReport(baseline, candidate);
+  // Only a differing pick can earn a win/loss; identical picks carry no
+  // tool-choice evidence even when one run was faster.
   const verdictByTask = new Map(
-    report.per_task.map((r) => [r.task_sig, r.verdict] as const),
+    report.per_task
+      .filter((r) => losingToolOf(r) !== null)
+      .map((r) => [r.task_sig, r.verdict] as const),
   );
 
   const buildSide = (

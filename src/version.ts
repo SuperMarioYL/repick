@@ -8,4 +8,4 @@
  * release bumps this file and the surfaces it must agree with — nothing else
  * restates the number.
  */
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";

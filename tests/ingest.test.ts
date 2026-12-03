@@ -73,6 +73,22 @@ describe("ingestClaudeCode", () => {
     expect(err?.message).toMatch(/^claude-code: invalid entry on line 1: \S+: /);
     expect(err?.message).not.toContain("\n");
   });
+
+  test("rejects a task that normalizes to an empty task_sig", () => {
+    // "???" slugifies to "", which violates the ledger contract (min 1) — the
+    // adapter must refuse it rather than write a run that cannot be read back.
+    const bad = JSON.stringify({
+      step: 0,
+      task: "???",
+      tool: "grep",
+      resolved: true,
+      secs: 1,
+      tokens: 1,
+    });
+    expect(() => ingestClaudeCode("run-A", bad)).toThrow(
+      /^claude-code: invalid entry on line 1: task_sig: /,
+    );
+  });
 });
 
 const codexTrace = JSON.stringify({
@@ -114,5 +130,19 @@ describe("ingestCodex", () => {
     const a = ingestClaudeCode("run-A", claudeTrace)[0].task_sig;
     const c = ingestCodex("run-B", codexTrace)[0].task_sig;
     expect(a).toBe(c);
+  });
+
+  test("rejects a task that normalizes to an empty task_sig", () => {
+    const bad = JSON.stringify({
+      seq: 0,
+      intent: "???",
+      name: "grep",
+      ok: true,
+      duration_ms: 1000,
+      tokens_in: 1,
+    });
+    expect(() => ingestCodex("run-B", bad)).toThrow(
+      /^codex: invalid entry on line 1: task_sig: /,
+    );
   });
 });

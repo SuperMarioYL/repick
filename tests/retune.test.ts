@@ -57,6 +57,14 @@ describe("retune emitter", () => {
     expect(config.evidence).toBe("ab:run-A:run-B");
   });
 
+  test("does not block a tool both runs picked", () => {
+    const a = mkRun("run-A", [["t", "grep", true, 20]]);
+    const b = mkRun("run-B", [["t", "grep", true, 8]]);
+    const config = emitToolAvailabilityConfig(computeABReport(a, b));
+    expect(config.blocked).toEqual([]);
+    expect(config.evidence).toBe("ab:run-A:run-B");
+  });
+
   test("manual overrides merge on top (allow wins over block)", () => {
     const config = applyOverrides(
       { allowed: [], blocked: ["grep", "fs"], evidence: "ab:run-A:run-B" },
@@ -152,5 +160,42 @@ describe("record stamping + ab retune effect", () => {
     expect(out).toContain("Retune effect");
     // no narrowed set -> no section
     expect(renderRetuneEffect(RUN_A, RUN_B)).toBeNull();
+  });
+});
+
+describe("readActiveConfig", () => {
+  let dir: string;
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "repick-config-"));
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  test("returns null when no retune config was emitted", async () => {
+    expect(await readActiveConfig(dir)).toBeNull();
+  });
+
+  test("rejects a malformed config instead of casting it open", async () => {
+    await writeFile(
+      retuneConfigPath(dir),
+      JSON.stringify({ allowed: [], blocked_tools: ["grep"], evidence: null }),
+      "utf8",
+    );
+    let err: Error | null = null;
+    try {
+      await readActiveConfig(dir);
+    } catch (e) {
+      err = e as Error;
+    }
+    expect(err?.message).toMatch(/^retune config at .* is invalid: blocked: /);
+    expect(err?.message).not.toContain("\n");
+  });
+
+  test("rejects invalid JSON with a one-line error", async () => {
+    await writeFile(retuneConfigPath(dir), "{not json", "utf8");
+    await expect(readActiveConfig(dir)).rejects.toThrow(/is not valid JSON$/);
   });
 });

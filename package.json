@@ -1,6 +1,6 @@
 {
   "name": "repick",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "tool-choice empirical replay for coding agents — record tool decisions, A/B compare runs, retune availability from evidence",
   "type": "module",
   "license": "MIT",

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0] — 2026-12-04
+
+Evidence-integrity release — no new command or flag. It fixes five ways the shipped v0.3.0 loop could produce a confident but false result: a retune that blocked the tool both runs picked, an `--allow` that was silently dropped, a malformed `retune.json` that opened the gate, a successful-looking `record` for an empty trace, and a ledger line that was accepted on write but unreadable afterwards.
+
+- **fix: `retune` no longer blocks a tool both runs picked** — the A/B verdict graded the run, not the pick, so when baseline and candidate chose the same tool the faster run made that tool a "loser" and `retune` blocked it (`ab` could even print it as loser on one side and winner on the other). A new `losingToolOf` predicate in `src/replay/ab.ts` attributes a loss only when the two picks differ; the per-task hint, the emitter and the summary's W/L counts all use it. The timing verdict itself is unchanged.
+- **fix: `retune --allow` is written even when it empties the block set** — the "nothing to retune" early return looked only at `--block`, so `retune A B --allow grep` after a decisive retune printed the no-op message, left the stale `retune.json` in place, and the gate kept denying grep. The no-op branch now requires no evidence and no manual input at all.
+- **fix: a malformed `retune.json` is rejected instead of fail-open** — the active config was a raw `JSON.parse` cast, so a typo'd key (`blocked_tools`) made `record` stamp the full affordance set (exit 0) and made `gate` crash with `undefined is not an object`. `readActiveConfig` now validates with the canonical `ToolAvailabilityConfigSchema` and reports `retune config at <path> is invalid: <issue>` in one line.
+- **fix: `record` fails an empty trace instead of naming a file it never writes** — `appendDecisions` returns before creating the run file for zero decisions, while the CLI still printed `recorded 0 tool decisions -> ./.repick/runs/<id>.jsonl` with exit 0; the next `ab` failed with `run not found`. The CLI now exits 1 with `repick: no tool decisions found in the trace (<source>)`.
+- **fix: a decision that violates the ledger contract is caught at ingest, and invalid lines read back as one-liners** — a task that normalizes to an empty `task_sig` (e.g. `"???"`) produced a `ToolDecision` that violates the schema; `record` wrote it and reported success, after which every read of the run dumped a multi-line raw Zod issues array. Both adapters now validate every produced decision through a shared `validateDecision` (one-line `<agent>: invalid entry on line <N>: <field>: <message>`), and `readRun` wraps its per-line parse as `invalid decision in <run> on line <N>: <field>: <message>`.
+- **quality: version lockstep** — `VERSION`, `package.json`, `src/version.ts`, `web/site.json` and the three READMEs move to 0.4.0 together; the demo capture is regenerated from a real v0.4.0 run.
+
 ## [0.3.0] — 2026-10-27
 
 Quiet correctness release — no new command or flag. It makes the shipped v0.2.0 loop honest: the primary-locale docs catch up to the product, the CLI reports bad trace input cleanly, and the version surfaces are finally single-sourced.

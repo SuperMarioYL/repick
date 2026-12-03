@@ -58,6 +58,12 @@ program
       console.error(`repick: unknown agent "${opts.agent}" (expected claude | codex)`);
       process.exit(1);
     }
+    if (decisions.length === 0) {
+      console.error(
+        `repick: no tool decisions found in the trace (${opts.trace === "-" ? "stdin" : opts.trace})`,
+      );
+      process.exit(1);
+    }
     // Stamp the affordance set this run actually operates under: when an
     // active retune config blocks tools, they are not available to pick.
     const config = await readActiveConfig(ledgerDir());
@@ -122,8 +128,13 @@ program
       ]);
       const report = computeABReport(b, c);
       let config = emitToolAvailabilityConfig(report);
-      config = applyOverrides(config, opts.block ?? [], opts.allow ?? []);
-      if (config.blocked.length === 0 && (opts.block ?? []).length === 0) {
+      const manualBlock = opts.block ?? [];
+      const manualAllow = opts.allow ?? [];
+      config = applyOverrides(config, manualBlock, manualAllow);
+      // Only an evidence-free retune with no manual input is a no-op. An
+      // explicit --allow must still be written, even when it empties the block
+      // list; otherwise the previous config keeps gating the tool.
+      if (config.blocked.length === 0 && manualBlock.length === 0 && manualAllow.length === 0) {
         console.log(
           `repick: no decisive losing tool between ${baseline} and ${candidate} — nothing to retune (use --block to force).`,
         );

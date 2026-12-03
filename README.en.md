@@ -9,7 +9,7 @@
 
 **repick turns exported coding-agent traces into task-aligned A/B tables, so you can see how tool choices and recorded outcomes differ between runs.**
 
-`v0.3.0` · `Bun ≥ 1.4` · `TypeScript` · [MIT](LICENSE)
+`v0.4.0` · `Bun ≥ 1.4` · `TypeScript` · [MIT](LICENSE)
 
 [Why](#why-repick) · [Architecture](#architecture) · [Install](#install) · [Quickstart](#quickstart) · [Usage](#usage) · [Demo](#demo) · [Integration](#integration-and-configuration) · [Roadmap](#roadmap)
 
@@ -122,10 +122,10 @@ With `--verbose`, the report also shows which tasks produced those conclusions:
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/presentation/integrations-mobile-dark.svg">
   <source media="(max-width: 640px)" srcset="assets/presentation/integrations-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/presentation/integrations-dark.svg">
-  <img src="assets/presentation/integrations-light.svg" width="880" alt="Implemented repick v0.3.0 routes: two trace schemas, standard input, a local ledger, tool tables, per-task differences, a retune config and an MCP gate.">
+  <img src="assets/presentation/integrations-light.svg" width="880" alt="Implemented repick v0.4.0 routes: two trace schemas, standard input, a local ledger, tool tables, per-task differences, a retune config and an MCP gate.">
 </picture>
 
-| Stage | What v0.3.0 does | What you provide |
+| Stage | What v0.4.0 does | What you provide |
 |---|---|---|
 | Ingest traces | Read and validate the two JSONL formats defined by the examples | Tool events and outcomes exported to the corresponding schema |
 | Save runs | Append `ToolDecision` records to `.repick/runs/<runId>.jsonl` | Run IDs that distinguish experiments |

@@ -125,3 +125,19 @@ export function describeIssue(err: unknown): string {
   }
   return err instanceof Error ? err.message : String(err);
 }
+
+/** Validate a decision an adapter produced against the ledger contract, so a
+ *  trace that maps to an invalid decision (e.g. a task that normalizes to an
+ *  empty task_sig) fails at ingest with the adapters' clean one-line error
+ *  instead of poisoning the ledger. */
+export function validateDecision(
+  decision: ToolDecision,
+  source: string,
+  line: number,
+): ToolDecision {
+  try {
+    return ToolDecisionSchema.parse(decision);
+  } catch (err) {
+    throw new Error(`${source}: invalid entry on line ${line}: ${describeIssue(err)}`);
+  }
+}

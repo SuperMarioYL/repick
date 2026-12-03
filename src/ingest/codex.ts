@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { taskSig, describeIssue, type ToolDecision } from "./schema";
+import { taskSig, describeIssue, validateDecision, type ToolDecision } from "./schema";
 
 /**
  * Codex trace adapter.
@@ -34,22 +34,28 @@ export function ingestCodex(runId: string, traceText: string): ToolDecision[] {
   const lines = splitLines(traceText);
   for (const { line, number } of lines) {
     const entry = parseEntry(line, number);
-    decisions.push({
-      run_id: runId,
-      agent: AGENT,
-      task_sig: taskSig(entry.intent),
-      step_idx: entry.seq,
-      tool: entry.name,
-      arg_summary: entry.summary,
-      available_tools: entry.tools,
-      outcome: {
-        resolved: entry.ok,
-        secs: entry.duration_ms / 1000,
-        tokens: entry.tokens_in,
-        retried: entry.retried,
-        fallback: entry.fallback ?? null,
-      },
-    });
+    decisions.push(
+      validateDecision(
+        {
+          run_id: runId,
+          agent: AGENT,
+          task_sig: taskSig(entry.intent),
+          step_idx: entry.seq,
+          tool: entry.name,
+          arg_summary: entry.summary,
+          available_tools: entry.tools,
+          outcome: {
+            resolved: entry.ok,
+            secs: entry.duration_ms / 1000,
+            tokens: entry.tokens_in,
+            retried: entry.retried,
+            fallback: entry.fallback ?? null,
+          },
+        },
+        AGENT,
+        number,
+      ),
+    );
   }
   return decisions;
 }
